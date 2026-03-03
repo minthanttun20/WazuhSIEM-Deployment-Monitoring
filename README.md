@@ -11,7 +11,6 @@ File Integrity Monitoring (FIM): Real-time tracking of file creations and modifi
 
 Endpoint Analysis: Monitored system startups, shutdowns, and agent connection states.
 
-## 📸 Evidence of Success
-Brute Force Alert: [Link to screenshot of your Logon Failure alert]
-
-FIM Activation: [Link to screenshot of ossec.log showing "Real-time monitoring started"]
+## 📚 Project Documentation
+* [Installation & Setup Guide](setup-guide.md)
+* [Troubleshooting & Issue Resolution](troubleshooting.md)
