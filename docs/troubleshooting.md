@@ -21,3 +21,12 @@ Issue: New files in C:\Wazuh-Test didn't show up immediately.
 Issue: Manager could not ping the Agent.
 
     Fix: Added an ICMPv4 allow rule in Windows Advanced Firewall to enable network visibility.
+
+### 4. Initial Diagnosis: The Locking Error
+
+![Wazuh Manager status output showing a locking error, requiring intervention.](../img/locking.png)
+
+- Initial failure analysis showing the `wazuh-control` process blocked by an existing lock.\*
+
+#### Investigation: Persistent Lock Files
+To confirm the cause, I inspected the standard locking directory (`/var/ossec/var/run/`) and discovered numerous active `.pid` and `.state` files left over from the crash.
