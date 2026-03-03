@@ -12,5 +12,5 @@ File Integrity Monitoring (FIM): Real-time tracking of file creations and modifi
 Endpoint Analysis: Monitored system startups, shutdowns, and agent connection states.
 
 ## 📚 Project Documentation
-* [Installation & Setup Guide](setup-guide.md)
-* [Troubleshooting & Issue Resolution](troubleshooting.md)
+* [Installation & Setup Guide](./docs/setup-guide.md)
+* [Troubleshooting & Issue Resolution](./docs/troubleshooting.md)
