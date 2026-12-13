@@ -59,7 +59,6 @@ docs/
   architecture.md       what the lab is and how data flows
   setup-guide.md        how to build it
   detection-results.md  the five tests, results, tuning notes
-  troubleshooting.md    problems I hit and how I solved them
 wazuh/
   atomic_lab_rules.xml     custom rules (IDs 100100 to 100141)
   agent_ossec_snippet.xml  agent config to collect Sysmon logs
