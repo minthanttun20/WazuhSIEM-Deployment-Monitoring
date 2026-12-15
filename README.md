@@ -32,7 +32,7 @@ VirtualBox NAT Network (addresses come from DHCP and can change). The Windows 10
 | Agent registration | Install agent, register, set manager address | | Pass |
 | FIM: file added / modified / deleted | Change files in `C:\Wazuh-Test` | 554 / 550 / 553 | Pass |
 | Administrators group change | `net localgroup administrators <user> /add` | 60154 | Pass |
-| Failed logons | 5 wrong passwords at the lock screen | 60122 | Pass (screenshot in `img/win7-a/`) |
+| Failed logons | 5 wrong passwords at the lock screen | 60122 | Pass |
 | Agent stop and start | `NET STOP` / `NET START WazuhSvc` | | Pass |
 
 ## Part 2: detection results (Windows 10)
@@ -59,6 +59,7 @@ docs/
   architecture.md       what the lab is and how data flows
   setup-guide.md        how to build it
   detection-results.md  the five tests, results, tuning notes
+  part1-win7-results.md testing result on the window 7 machine
 wazuh/
   atomic_lab_rules.xml     custom rules (IDs 100100 to 100141)
   agent_ossec_snippet.xml  agent config to collect Sysmon logs
