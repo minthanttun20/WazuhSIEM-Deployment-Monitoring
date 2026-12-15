@@ -22,7 +22,7 @@ Five MITRE ATT&CK techniques were simulated on the Windows 10 lab VM with Atomic
 
 ### 1. T1059.001
 
-![T1059.001 command](../img/testing_alerts/t1059.png)
+![T1059.001 command](../img/testing_alerts/t1059_test.png)
 ![T1059.001 alert](../img/testing_alerts/t1059_alert.png)
 
 ### 2. T1053.005

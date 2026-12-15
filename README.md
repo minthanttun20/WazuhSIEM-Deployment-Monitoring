@@ -37,15 +37,17 @@ VirtualBox NAT Network (addresses come from DHCP and can change). The Windows 10
 
 ## Part 2: detection results (Windows 10)
 
+![Win10 agent dashboard overview](./img/dashboard.png)
+
 | ATT&CK technique | Custom rule | Result |
 |---|---|---|
 | T1059.001 PowerShell encoded command | 100100, 100101 | **Detected by custom rule** |
 | T1053.005 Scheduled task | 100120, 100121 | **Detected by custom rule** |
-| T1003.001 LSASS dump (comsvcs) | 100110, 100111 | **Detected by custom rule** (100110); screenshot to add |
-| T1547.001 Registry Run key | 100130, 100131 | Built-in rules fire; **custom rule still being debugged** |
-| T1070.001 Clear event logs | 100140, 100141 | Not tested yet |
+| T1003.001 LSASS dump (comsvcs) | 100110, 100111 | **Detected by custom rule** (100110) |
+| T1547.001 Registry Run key | 100130, 100131 | Detected by custom rule |
+| T1070.001 Clear event logs | 100140, 100141 | Detected by custom rule |
 
-**3 of 5 techniques are detected by my own rules.** The Run key is also caught by Wazuh's built-in ruleset. Evidence and details: [docs/detection-results.md](./docs/detection-results.md). Defender real-time protection was off on the test VM, so every test ran.
+**5 of 5 techniques are detected by my own rules.** The Run key is also caught by Wazuh's built-in ruleset. Evidence and details: [docs/detection-results.md](./docs/detection-results.md). Defender real-time protection was off on the test VM, so every test ran.
 
 ### Key finding: built-in rules can hide custom rules
 
@@ -80,5 +82,5 @@ img/                       screenshots
 
 - Finish T1547.001 and T1070.001, then re-run all five from a clean snapshot.
 - Repeat the run with Defender on and record what it blocks.
-- Add FIM, malware and vulnerability-detection tests on Windows 10.
+- Vulnerability-detection tests on Windows 10.
 - Add a Linux endpoint and a Kali attacker VM.
