@@ -1,59 +1,62 @@
-# Run 1: 2026-12 (exploratory run, several sessions)
+# Run 1: 2026-12-28 (clean validation run)
 
 All alert times are as shown in the Wazuh dashboard (UTC; Singapore is UTC+8).
 
 - Wazuh version: 4.9.2 (manager on Ubuntu 24.04, agent v4.9.2)
 - Monitored endpoint: agent `DESKTOP-2TEM90S` (ID 004), Windows 10 Home, build 10.0.19045.6456
 - Sysmon version + config: TO FILL (version), SwiftOnSecurity `sysmonconfig-export.xml` (per setup guide)
-- Defender state: real-time protection disabled for the Atomic install (Tamper Protection off), exclusion on `C:\AtomicRedTeam`. TO FILL: confirm state during each test with `(Get-MpComputerStatus).RealTimeProtectionEnabled`
+- Defender state: real-time protection disabled, Tamper Protection off, exclusion on `C:\AtomicRedTeam`.
+  Confirmed with `(Get-MpComputerStatus).RealTimeProtectionEnabled` → TO FILL (expected `False`)
 - Snapshot used: TO FILL (`clean-baseline`?)
-- Run window (UTC): sessions on 2026-12-06, 2026-12-09 and 2026-12-10. TO FILL: start/end of the final clean run
-- Rules file: `wazuh/atomic_lab_rules.xml` (see git history for the version used in each session)
+- Run window (UTC): started 2026-12-28T03:51:56Z, all 5 techniques run in one session
+- Rules file: `wazuh/atomic_lab_rules.xml`
+- Validation tool: `scripts/test_detections.py --since 2026-12-28T03:51:56Z --markdown`
 
-## Outcome per technique
+## Outcome per technique (validated with test_detections.py)
 
-| Technique | Detected | Rule IDs fired | First alert (UTC) |
-|---|---|---|---|
-| T1059.001 PowerShell encoded command | **Yes, custom rule** (after FN-001 fix) | 100100 (also built-in 92027, 92213) | 2026-12-09 06:06:57 |
-| T1053.005 Scheduled task | **Yes, custom rule** | 100121 (2026-12-06), 100120 (2026-12-10) | 2026-12-06 05:24:54 |
-| T1547.001 Registry Run key | **Yes, built-in rules only** | 92041, 92302, 92052. Custom 100130 did not fire | 2026-12-06 14:02:15 |
-| T1003.001 LSASS dump | **Not confirmed** | none seen | n/a |
-| T1070.001 Clear event logs | **Not tested yet** | n/a | n/a |
+| Detection | Expected rule(s) | Rule fired | MITRE ID correct | Result |
+|---|---|---|---|---|
+| T1059.001 PowerShell encoded command | 100100, 100101 | 100100 | True | **PASS** |
+| T1053.005 Scheduled task | 100120, 100121 | 100120 | True | **PASS** |
+| T1003.001 LSASS memory dump | 100110, 100111 | 100110 | True | **PASS** |
+| T1547.001 Registry Run key | 100130 | 100130 | True | **PASS** |
+| T1070.001 Clear event logs | 100140, 100141, 100142 | 100142 | True | **PASS** |
 
-Custom-rule detections: 2 of 5. Detected by the default ruleset: 3 of 5 (T1547.001 only by built-in rules). Not confirmed or not yet tested: 2 of 5.
+**5 of 5 techniques detected by custom rules, all with correct MITRE technique tags.**
+No unexpected lab-rule (1001xx) alerts fired in this window — no overlap or cross-triggering observed.
+
+This is a major improvement over earlier sessions, where only 2 of 5 were confirmed by custom rules
+(T1547.001 was shadowed by built-in rules — see FN-002 below — and T1003.001 had not been confirmed).
 
 Commands used:
-- T1059.001: manual `powershell.exe -NoProfile -EncodedCommand <base64>` (Atomic test T1059.001-15 could not run, its prerequisite module needs the internet and the VM is isolated; see troubleshooting #12)
+- T1059.001: manual `powershell.exe -NoProfile -EncodedCommand <base64>` (Atomic test T1059.001-15 could not run; its prerequisite module needs internet access the isolated VM doesn't have — see troubleshooting #12)
 - T1053.005: `Invoke-AtomicTest T1053.005 -TestNumbers 2`
-- T1547.001: `Invoke-AtomicTest T1547.001 -TestNumbers 1`
-- T1003.001: TO FILL
-- T1070.001: TO FILL
+- T1003.001: `Invoke-AtomicTest T1003.001 -TestNumbers 2` (comsvcs.dll MiniDump)
+- T1547.001: `Invoke-AtomicTest T1547.001 -TestNumbers 2`
+- T1070.001: `wevtutil cl Application`
 
 ## Evidence
 
-Screenshots are in `img/` and shown in [docs/process.md](../docs/process.md):
-- `t1059_alert.png`, `t1053_alert.png`, `t1547_alert.png`: TO ADD
-- `t1003_alert.png`, `t1070_alert.png`: TO ADD when tested
+Screenshots are in `img/`:
+- `test_detections_pass.png`: terminal output showing 5/5 PASS (this run)
+- `t1059_alert.png`, `t1053_alert.png`, `t1003_alert.png`, `t1547_alert.png`, `t1070_alert.png`: TO ADD from the dashboard, filtered to this run's time window
 
-Sample alert JSON: `tests/events/*.json` (redact hostnames and usernames before publishing).
+## False-positive baseline check
 
-## Misses and noise
+TO FILL — run `test_detections.py` again over a window where the VM was idle or used normally
+(no attack simulation), and record whether any custom rule fired. Example:
+```bash
+sudo python3 test_detections.py --since <idle start time, UTC>
+```
+Expected result: 0/5 PASS, since no attack occurred, and ideally no unexpected 1001xx alerts either.
+If anything does fire, that is a genuine false positive and should be logged below.
 
-- Not detected by a custom rule:
-  - T1547.001: rule 100130 shadowed by built-in rules, still open (FN-002)
-  - T1003.001: no LSASS alert seen, cause not yet found (FN-003)
-- Unexpected or noisy alerts:
-  - Built-in 92213 (level 15) fires alongside each encoded PowerShell run (NOISE-001)
-  - Duplicate Sysmon events with identical timestamps (NOISE-002, to check)
-- Defender blocked or altered a test? TO FILL (no block was observed for T1059.001, T1053.005 or T1547.001; LSASS unconfirmed)
 
-## Changes made after this run
 
-See [docs/tuning-log.md](../docs/tuning-log.md):
-- FN-001: `if_sid` on rule 100100 extended, re-test PASS
-- FN-002: Run key rule, parents extended, still failing (open)
-- FN-003: LSASS rule now also matches `#24`, not confirmed
+## Next steps
 
-## Next run (Run 2)
-
-Re-run all five techniques after fixing the open entries, from a clean snapshot, and compare the table above.
+1. Complete the false-positive baseline check above.
+2. Capture the remaining dashboard screenshots for this run.
+3. Investigate NOISE-002 (duplicate Sysmon events) if still occurring.
+4. Optional: extend `test_detections.py` to also validate FIM (rules 554/550/553) and the simulated
+   malware scenario (`fake_stealer.ps1`), since those are currently checked manually in the dashboard only.

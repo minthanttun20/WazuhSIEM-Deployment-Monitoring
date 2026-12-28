@@ -60,6 +60,18 @@ Find the test number with `-ShowDetailsBrief`. The LSASS dump file can contain c
 
 ---
 
+## Accuracy Tracking Table
+
+| Test | Atomic Test ran | Log Generated | Rule triggered | Correct MITRE ID | False Positive Checked |
+|---|---|---|---|---|---|
+|T1059.001 | Yes | Yes (Sysmon 1) | Yes (100100) | Yes | Not yet tested |
+|T1053.005 | Yes | Yes (Sysmon 1) | Yes (100120/100121) | Yes | Not yet tested |
+|T1003.001 | Yes | Yes (Sysmon 1) | Yes (100110) | Yes | Not yet tested |
+|T1547.001 | Yes | Yes (Sysmon 13) | Yes (100130) | Yes | Not yet tested |
+|T1070.001 | Yes | Yes (Security 1102) | Yes (100142) | Yes | Not yet tested |
+
+---
+
 # Part 3: Additional Features (Windows 10)
 
 ## File Integrity Monitoring

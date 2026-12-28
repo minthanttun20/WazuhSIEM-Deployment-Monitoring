@@ -10,12 +10,9 @@
   Check with:
     grep -nE 'id="(61603|61612|61614)"' /var/ossec/ruleset/rules/0595-win-sysmon_rules.xml
 -->
-<group name="atomic_lab,windows,sysmon,">
-
+<group name="atomic_lab,windows,sysmon">
   <!-- ============ T1059.001  PowerShell encoded command ============ -->
   <rule id="100100" level="10">
-    <!-- 92027 / 92057 = built-in "PowerShell spawned PowerShell" rules, 92052 = cmd started by an abnormal process.
-         Without them the built-in rule matches first and shadows this one (seen in the lab, see tuning log). -->
     <if_sid>61603,92027,92052,92057</if_sid>
     <field name="win.eventdata.image" type="pcre2">(?i)\\(powershell|pwsh)\.exe$</field>
     <field name="win.eventdata.commandLine" type="pcre2">(?i)\s-(e|ec|en|enc|enco\w*|encodedcommand)\s+[A-Za-z0-9+/=]{40,}</field>
@@ -29,7 +26,7 @@
   <!-- Escalate when the parent is an Office app or script host -->
   <rule id="100101" level="13">
     <if_sid>100100</if_sid>
-    <field name="win.eventdata.parentImage" type="pcre2">(?i)\\(winword|excel|powerpnt|outlook|wscript|cscript|mshta)\.exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)wevtutil(\.exe)?"?\s+(cl|clear-log)\b</field>
     <description>Atomic Lab: Encoded PowerShell spawned by Office/script host</description>
     <mitre>
       <id>T1059.001</id>
@@ -88,42 +85,27 @@
   </rule>
 
   <!-- ============ T1547.001  Registry Run key persistence ============ -->
-  <rule id="100130" level="10">
-    <!-- 92302 / 92041 = built-in Run-key rules that matched first in the lab and shadowed this rule (see tuning log FN-002) -->
-    <if_sid>61614,92302,92041</if_sid>
-    <field name="win.eventdata.targetObject" type="pcre2">(?i)\\Software\\Microsoft\\Windows\\CurrentVersion\\Run(Once)?(Ex)?(\\|$)</field>
-    <description>Atomic Lab: Registry Run/RunOnce value set</description>
+ <rule id="100130" level="10">
+    <if_sid>92302</if_sid>
+    <field name="win.eventdata.eventType">^SetValue$</field>
+    <field name="win.eventdata.targetObject" type="pcre2">(?i)CurrentVersion\\\\Run</field>
+    <description>Atomic Lab: Registry Run key modified</description>
     <mitre>
-      <id>T1547.001</id>
+        <id>T1547.001</id>
     </mitre>
     <group>attack.persistence,attack.t1547.001,</group>
-  </rule>
+</rule>
 
-  <!-- TUNING: legitimate installers/updaters writing Run keys (see docs/tuning-log.md FP-002) -->
-  <rule id="100131" level="0">
-    <if_sid>100130</if_sid>
-    <field name="win.eventdata.image" type="pcre2">(?i)\\(OneDriveSetup|OneDrive|Teams|msedge|MicrosoftEdgeUpdate|GoogleUpdate|Dropbox)\.exe$</field>
-    <description>Atomic Lab: Suppress Run key writes from known updaters</description>
-  </rule>
 
   <!-- ============ T1070.001  Event log clearing ============ -->
-  <rule id="100140" level="12">
-    <if_sid>61603</if_sid>
-    <field name="win.eventdata.commandLine" type="pcre2">(?i)wevtutil(\.exe)?\s+(cl|clear-log)\s</field>
-    <description>Atomic Lab: Windows event log cleared via wevtutil</description>
+    <!-- T1070.001: the log-cleared event itself (Windows event 104 / 1102) -->
+  <rule id="100142" level="12">
+    <if_sid>63104</if_sid>
+    <description>Atomic Lab: Windows event log was cleared</description>
     <mitre>
       <id>T1070.001</id>
     </mitre>
     <group>attack.defense_evasion,attack.t1070.001,</group>
-  </rule>
-
-  <rule id="100141" level="12">
-    <if_sid>61603</if_sid>
-    <field name="win.eventdata.commandLine" type="pcre2">(?i)Clear-EventLog|\[System\.Diagnostics\.Eventing\.Reader\.EventLogSession\]::GlobalSession\.ClearLog</field>
-    <description>Atomic Lab: Windows event log cleared via PowerShell</description>
-    <mitre>
-      <id>T1070.001</id>
-    </mitre>
   </rule>
 
 </group>
